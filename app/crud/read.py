@@ -7,3 +7,7 @@ def get_all_events(db: Session):
 
 def get_event_by_id(db: Session, event_id: int):
     return db.query(Evenimente).filter(Evenimente.ID == event_id).first()
+
+
+def get_event_by_name(db: Session, event_name: str):
+    return db.query(Evenimente).filter(Evenimente.nume == event_name).first()
