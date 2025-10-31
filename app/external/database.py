@@ -1,7 +1,14 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+import os
+from dotenv import load_dotenv
 
-engine = create_engine("mysql+pymysql://fastapi_user:fastapi@localhost:3306/Date", echo=True)
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+DEBUG = (os.getenv("DEBUG") == "True")
+
+engine = create_engine(DATABASE_URL, echo=DEBUG)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

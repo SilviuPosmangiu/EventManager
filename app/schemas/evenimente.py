@@ -24,5 +24,22 @@ class EvenimentOut(EvenimentBase):
         from_attributes = True
 
 
-class EvenimentResponse(EvenimentOut):
+class EvenimentHATEOAS(EvenimentOut):
     links: dict[str, dict[str, str]]
+
+
+class EvenimentResponse(BaseModel):
+    eveniment: EvenimentHATEOAS
+    
+    class Config:
+        from_attributes = True
+
+
+class EvenimentListResponse(BaseModel):
+    self: str
+    evenimente: list[EvenimentResponse]
+
+    class Config:
+        from_attributes = True
+
+

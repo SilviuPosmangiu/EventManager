@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
 from app.models.evenimente import Evenimente
 from app.schemas.evenimente import EvenimentUpdate
+from app.models.pachete import Pachete
+from app.schemas.pachete import PachetUpdate
 
 def update_event_by_id(db: Session, old_event: Evenimente, new_event: EvenimentUpdate):
     old_event.ID_OWNER = new_event.ID_OWNER
@@ -14,3 +16,15 @@ def update_event_by_id(db: Session, old_event: Evenimente, new_event: EvenimentU
     db.refresh(old_event)
 
     return old_event
+
+
+def update_packet_by_id(db: Session, old_packet: Pachete, new_packet: PachetUpdate):
+    old_packet.ID_OWNER = new_packet.ID_OWNER
+    old_packet.nume = new_packet.nume
+    old_packet.locatie = new_packet.locatie
+    old_packet.descriere = new_packet.descriere
+
+    db.commit()
+    db.refresh(old_packet)
+
+    return old_packet

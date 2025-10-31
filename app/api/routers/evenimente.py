@@ -5,13 +5,13 @@ from app.crud.read import get_all_events, get_event_by_id, get_event_by_name
 from app.crud.create import create_event
 from app.crud.delete import delete_event
 from app.crud.update import update_event_by_id
-from app.schemas.evenimente import EvenimentCreate, EvenimentOut, EvenimentUpdate, EvenimentResponse
+from app.schemas.evenimente import EvenimentCreate, EvenimentOut, EvenimentUpdate, EvenimentResponse, EvenimentListResponse, EvenimentHATEOAS
 
 base_url = '/api/event-manager'
 
 def add_navigation_routes(event: EvenimentOut):
     event_out = EvenimentOut.from_orm(event)
-    resp = EvenimentResponse(**event_out.dict(), 
+    resp = EvenimentHATEOAS(**event_out.dict(), 
                              links={
                                  'self' : {'href' : f'{base_url}/events/{event.ID}'},
                                  'parent' : {'href' : f'{base_url}/events'},
@@ -19,29 +19,32 @@ def add_navigation_routes(event: EvenimentOut):
                                  'delete' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'DELETE'},
                                  'create' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'POST'}
                                  })
-    return {'eveniment' : resp}
+    return EvenimentResponse(eveniment = resp)
 
 
-router = APIRouter(prefix=base_url)
+router = APIRouter(
+        prefix=base_url,
+        tags=["Evenimente"]
+        )
 
 
-@router.get('/events', response_model=dict[str , list[dict[str, EvenimentResponse]]])
+@router.get('/events', response_model=EvenimentListResponse)
 def events_list(db: Session = Depends(get_db)):
     events = get_all_events(db)
     resp = [add_navigation_routes(e) for e in events]
 
-    return {'evenimente' : resp}
+    return EvenimentListResponse(self = f'{base_url}/events', evenimente = resp)
 
 
-@router.get('/events/{event_id}', response_model=dict[str, EvenimentResponse])
+@router.get('/events/{event_id}', response_model=EvenimentResponse)
 def event_select(event_id: int, db: Session = Depends(get_db)):
     resp = get_event_by_id(db, event_id)
     if resp == None:
-        raise HTTPException(status_code=404, detail='Student Not Found')
+        raise HTTPException(status_code=404, detail='Event Not Found')
     return add_navigation_routes(resp)
 
 
-@router.post('/events', response_model=dict[str, EvenimentResponse])
+@router.post('/events', response_model=EvenimentResponse)
 def add_event(new_event: EvenimentCreate, db: Session = Depends(get_db)):
     existing = get_event_by_name(db, new_event.nume)
     if existing:
@@ -50,7 +53,7 @@ def add_event(new_event: EvenimentCreate, db: Session = Depends(get_db)):
     return add_navigation_routes(create_event(db, new_event))
 
 
-@router.delete('/events/{event_id}', response_model=dict[str, EvenimentResponse])
+@router.delete('/events/{event_id}', response_model=EvenimentResponse)
 def remove_event(event_id: int, db: Session = Depends(get_db)):
     event = get_event_by_id(db, event_id)
     if not event:
@@ -60,7 +63,7 @@ def remove_event(event_id: int, db: Session = Depends(get_db)):
     return add_navigation_routes(event)
 
 
-@router.post('/events/{event_id}', response_model=dict[str, EvenimentResponse])
+@router.put('/events/{event_id}', response_model=EvenimentResponse)
 def update_event(event_id: int, new_event: EvenimentUpdate, db: Session = Depends(get_db)):
     event = get_event_by_id(db, event_id)
     if not event:
