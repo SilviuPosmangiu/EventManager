@@ -33,7 +33,7 @@ def events_list(db: Session = Depends(get_db)):
     events = get_all_events(db)
     resp = [add_navigation_routes(e) for e in events]
 
-    return EvenimentListResponse(self = f'{base_url}/events', evenimente = resp)
+    return EvenimentListResponse(links = {'self' : {'href' : f'{base_url}/events'}}, evenimente = resp)
 
 
 @router.get('/events/{event_id}', response_model=EvenimentResponse)

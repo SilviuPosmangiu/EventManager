@@ -36,7 +36,7 @@ class EvenimentResponse(BaseModel):
 
 
 class EvenimentListResponse(BaseModel):
-    self: str
+    links: dict[str, dict[str, str]]
     evenimente: list[EvenimentResponse]
 
     class Config:

@@ -33,7 +33,7 @@ def packets_list(db: Session = Depends(get_db)):
     packets = get_all_packets(db)
     resp = [add_navigation_routes(p) for p in packets]
 
-    return PachetListResponse(self = f'{base_url}/event-packets', pachete = resp)
+    return PachetListResponse(links = {'self' : {'href' : f'{base_url}/event-packets'}}, pachete = resp)
 
 
 @router.get('/event-packets/{packet_id}', response_model=PachetResponse)

@@ -34,7 +34,7 @@ class PachetResponse(BaseModel):
 
 
 class PachetListResponse(BaseModel):
-    self: str
+    links: dict[str, dict[str, str]]
     pachete: list[PachetResponse]
 
     class Config:
