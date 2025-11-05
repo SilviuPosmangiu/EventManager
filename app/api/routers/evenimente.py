@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.external.database import get_db
 from app.crud.read import get_all_events, get_event_by_id, get_event_by_name
@@ -44,7 +44,7 @@ def event_select(event_id: int, db: Session = Depends(get_db)):
     return add_navigation_routes(resp)
 
 
-@router.post('/events', response_model=EvenimentResponse)
+@router.post('/events', response_model=EvenimentResponse, status_code=status.HTTP_201_CREATED)
 def add_event(new_event: EvenimentCreate, db: Session = Depends(get_db)):
     existing = get_event_by_name(db, new_event.nume)
     if existing:
@@ -68,6 +68,9 @@ def update_event(event_id: int, new_event: EvenimentUpdate, db: Session = Depend
     event = get_event_by_id(db, event_id)
     if not event:
         raise HTTPException(status_code=404 , detail='Event not found')
-    
+    existing = get_event_by_name(db, new_event.nume)
+    if existing and existing != event:
+        raise HTTPException(status_code=409, detail='Event Already Exist')
+
     return add_navigation_routes(update_event_by_id(db, event, new_event))
 

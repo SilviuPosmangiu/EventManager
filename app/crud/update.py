@@ -3,6 +3,8 @@ from app.models.evenimente import Evenimente
 from app.schemas.evenimente import EvenimentUpdate
 from app.models.pachete import Pachete
 from app.schemas.pachete import PachetUpdate
+from app.models.bilete import Bilete
+from app.schemas.bilete import BiletUpdate
 
 def update_event_by_id(db: Session, old_event: Evenimente, new_event: EvenimentUpdate):
     old_event.ID_OWNER = new_event.ID_OWNER
@@ -28,3 +30,13 @@ def update_packet_by_id(db: Session, old_packet: Pachete, new_packet: PachetUpda
     db.refresh(old_packet)
 
     return old_packet
+
+
+def update_ticket_by_code(db: Session, old_ticket: Bilete, new_ticket: BiletUpdate):
+    old_ticket.EvenimentID = new_ticket.EvenimentID
+    old_ticket.PachetID = new_ticket.PachetID
+
+    db.commit()
+    db.refresh(old_ticket)
+
+    return old_ticket

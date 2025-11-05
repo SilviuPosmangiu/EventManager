@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.external.database import get_db
 from app.crud.read import get_all_packets, get_packet_by_id, get_packet_by_name
@@ -44,7 +44,7 @@ def packet_select(packet_id: int, db: Session = Depends(get_db)):
     return add_navigation_routes(resp)
 
 
-@router.post('/event-packets', response_model=PachetResponse)
+@router.post('/event-packets', response_model=PachetResponse, status_code=status.HTTP_201_CREATED)
 def add_packet(new_packet: PachetCreate, db: Session = Depends(get_db)):
     existing = get_packet_by_name(db, new_packet.nume)
     if existing:
@@ -68,6 +68,9 @@ def update_packet(packet_id: int, new_packet: PachetUpdate, db: Session = Depend
     packet = get_packet_by_id(db, packet_id)
     if not packet:
         raise HTTPException(status_code=404 , detail='Packet not found')
-    
+    existing = get_packet_by_name(db, new_packet.nume)
+    if existing and existing != packet:
+        raise HTTPException(status_code=409, detail='Packet Already Exist')
+   
     return add_navigation_routes(update_packet_by_id(db, packet, new_packet))
 

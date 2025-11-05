@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api.routers import evenimente, pachete
+from app.api.routers import evenimente, pachete, bilete
 
 
 app = FastAPI(
@@ -13,6 +13,7 @@ app = FastAPI(
 
 app.include_router(evenimente.router)
 app.include_router(pachete.router)
+app.include_router(bilete.router)
 
 
 

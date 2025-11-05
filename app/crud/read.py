@@ -1,6 +1,9 @@
 from sqlalchemy.orm import Session
 from app.models.evenimente import Evenimente
 from app.models.pachete import Pachete
+from app.models.bilete import Bilete
+from app.models.join_pe import Join_pe
+from app.schemas.bilete import BiletCreate
 
 def get_all_events(db: Session):
     return db.query(Evenimente).all()
@@ -24,3 +27,23 @@ def get_packet_by_id(db: Session, packet_id: int):
 
 def get_packet_by_name(db: Session, packet_name: str):
     return db.query(Pachete).filter(Pachete.nume == packet_name).first()
+
+
+def get_all_tickets(db: Session):
+    return db.query(Bilete).all()
+
+
+def get_ticket_by_code(db: Session, cod: int):
+    return db.query(Bilete).filter(Bilete.COD == cod).first()
+
+
+def get_available_tickets(db: Session, ticket_type: BiletCreate):
+    if ticket_type.EvenimentID is not None:
+        nr_bilete = db.query(Evenimente).filter(Evenimente.ID == ticket_type.EvenimentID).first().numarLocuri
+        nr_bilete_vandute = db.query(Bilete).filter(Bilete.EvenimentID == ticket_type.EvenimentID).count()
+        return nr_bilete - nr_bilete_vandute
+    if ticket_type.PachetID is not None:
+        nr_bilete = db.query(Join_pe).filter(Join_pe.PachetID == ticket_type.PachetID).first().numarLocuri
+        nr_bilete_vandute = db.query(Bilete).filter(Bilete.PachetID == ticket_type.PachetID).count()
+        return nr_bilete - nr_bilete_vandute
+    
