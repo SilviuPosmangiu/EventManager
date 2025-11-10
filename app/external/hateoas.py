@@ -1,0 +1,46 @@
+from app.schemas.evenimente import EvenimentOut, EvenimentResponse, EvenimentHATEOAS
+from app.schemas.pachete import PachetOut, PachetResponse, PachetHATEOAS
+from app.schemas.bilete import BiletOut, BiletResponse, BiletHATEOAS
+
+
+base_url = '/api/event-manager'
+
+def add_navigation_routes_event(event: EvenimentOut):
+    event_out = EvenimentOut.from_orm(event)
+    resp = EvenimentHATEOAS(**event_out.dict(), 
+                             links={
+                                 'self' : {'href' : f'{base_url}/events/{event.ID}'},
+                                 'parent' : {'href' : f'{base_url}/events'},
+                                 'update' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'PUT'},
+                                 'delete' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'DELETE'},
+                                 'create' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'POST'}
+                                 })
+    return EvenimentResponse(eveniment = resp)
+
+def add_navigation_routes_packet(packet: PachetOut):
+    packet_out = PachetOut.from_orm(packet)
+    resp = PachetHATEOAS(**packet_out.dict(), 
+                             links={
+                                 'self' : {'href' : f'{base_url}/event-packets/{packet.ID}'},
+                                 'parent' : {'href' : f'{base_url}/event-packets'},
+                                 'update' : {'href' : f'{base_url}/event-packets/{packet.ID}', 'type' : 'PUT'},
+                                 'delete' : {'href' : f'{base_url}/event-packets/{packet.ID}', 'type' : 'DELETE'},
+                                 'create' : {'href' : f'{base_url}/event-packets/{packet.ID}', 'type' : 'POST'}
+                                 })
+    return PachetResponse(pachet = resp)
+
+
+def add_navigation_routes_ticket(ticket: BiletOut):
+    ticket_out = BiletOut.from_orm(ticket)
+    resp = BiletHATEOAS(**ticket_out.dict(), 
+                             links={
+                                 'self' : {'href' : f'{base_url}/tickets/{ticket.COD}'},
+                                 'parent' : {'href' : f'{base_url}/tickets'},
+                                 'update' : {'href' : f'{base_url}/tickets/{ticket.COD}', 'type' : 'PUT'},
+                                 'delete' : {'href' : f'{base_url}/tickets/{ticket.COD}', 'type' : 'DELETE'},
+                                 'create' : {'href' : f'{base_url}/tickets/{ticket.COD}', 'type' : 'POST'}
+                                 })
+    return BiletResponse(bilet = resp)
+
+
+

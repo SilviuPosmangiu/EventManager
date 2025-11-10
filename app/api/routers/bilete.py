@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.external.database import get_db
+from app.external.hateoas import add_navigation_routes_ticket
 from app.crud.read import get_all_tickets, get_ticket_by_code, get_available_tickets, get_event_by_id, get_packet_by_id
 from app.crud.create import create_ticket
 from app.crud.delete import delete_ticket
@@ -15,25 +16,10 @@ router = APIRouter(
         )
 
 
-def add_navigation_routes(ticket: BiletOut):
-    ticket_out = BiletOut.from_orm(ticket)
-    resp = BiletHATEOAS(**ticket_out.dict(), 
-                             links={
-                                 'self' : {'href' : f'{base_url}/tickets/{ticket.COD}'},
-                                 'parent' : {'href' : f'{base_url}/tickets'},
-                                 'update' : {'href' : f'{base_url}/tickets/{ticket.COD}', 'type' : 'PUT'},
-                                 'delete' : {'href' : f'{base_url}/tickets/{ticket.COD}', 'type' : 'DELETE'},
-                                 'create' : {'href' : f'{base_url}/tickets/{ticket.COD}', 'type' : 'POST'}
-                                 })
-    return BiletResponse(bilet = resp)
-
-
-
-
 @router.get('/tickets', response_model=BiletListResponse)
 def tickets_list(db: Session = Depends(get_db)):
     tickets = get_all_tickets(db)
-    resp = [add_navigation_routes(t) for t in tickets]
+    resp = [add_navigation_routes_ticket(t) for t in tickets]
 
     return BiletListResponse(links = {'self' : {'href' : f'{base_url}/tickets'}}, bilete = resp)
 
@@ -43,7 +29,7 @@ def ticket_select(cod: str, db: Session = Depends(get_db)):
     resp = get_ticket_by_code(db, cod)
     if resp == None:
         raise HTTPException(status_code=404, detail='Ticket Not Found')
-    return add_navigation_routes(resp)
+    return add_navigation_routes_ticket(resp)
 
 
 @router.post('/tickets', response_model=BiletResponse, status_code=status.HTTP_201_CREATED)
@@ -57,7 +43,7 @@ def add_ticket(new_ticket: BiletCreate, db:Session = Depends(get_db)):
     if get_available_tickets(db, new_ticket) <= 0:
         raise HTTPException(status_code=409, detail='No Available Tickets')
 
-    return add_navigation_routes(create_ticket(db, new_ticket))
+    return add_navigation_routes_ticket(create_ticket(db, new_ticket))
 
 
 @router.delete('/tickets/{cod}', response_model=BiletResponse)
@@ -67,7 +53,7 @@ def remove_ticket(cod: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail='Ticket not found')
 
     delete_ticket(db, ticket)
-    return add_navigation_routes(ticket)
+    return add_navigation_routes_ticket(ticket)
 
 
 @router.put('/tickets/{cod}', response_model=BiletResponse)
@@ -84,7 +70,7 @@ def update_ticket(cod: str, new_ticket: BiletUpdate, db: Session = Depends(get_d
     if get_available_tickets(db, new_ticket) <= 0:
         raise HTTPException(status_code=409, detail='No Available Tickets')
 
-    return add_navigation_routes(update_ticket_by_code(db, ticket, new_ticket))
+    return add_navigation_routes_ticket(update_ticket_by_code(db, ticket, new_ticket))
 
 
 

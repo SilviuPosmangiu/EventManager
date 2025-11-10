@@ -47,3 +47,14 @@ def get_available_tickets(db: Session, ticket_type: BiletCreate):
         nr_bilete_vandute = db.query(Bilete).filter(Bilete.PachetID == ticket_type.PachetID).count()
         return nr_bilete - nr_bilete_vandute
     
+
+def get_packets_by_event_id(db: Session, id: int):
+    packet_ids = db.query(Join_pe.PachetID).filter(Join_pe.EvenimentID == id).all()
+    packet_ids = [pid[0] for pid in packet_ids]
+    packets = db.query(Pachete).filter(Pachete.ID.in_(packet_ids)).all()
+    return packets
+
+
+
+
+
