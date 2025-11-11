@@ -5,6 +5,7 @@ class PachetBase(BaseModel):
     nume : str
     locatie : str
     descriere: str | None
+    numarLocuri: int
 
 
 class PachetCreate(PachetBase):

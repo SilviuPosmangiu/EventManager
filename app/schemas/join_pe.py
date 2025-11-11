@@ -2,7 +2,6 @@ from pydantic import BaseModel
 
 class JoinBase(BaseModel):
     EvenimentID: int
-    numarLocuri: int
 
 
 class JoinCreate(JoinBase):

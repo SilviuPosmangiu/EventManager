@@ -74,6 +74,3 @@ def update_ticket(cod: str, new_ticket: BiletUpdate, db: Session = Depends(get_d
 
 
 
-
-
-

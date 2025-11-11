@@ -1,6 +1,8 @@
 from app.schemas.evenimente import EvenimentOut, EvenimentResponse, EvenimentHATEOAS
 from app.schemas.pachete import PachetOut, PachetResponse, PachetHATEOAS
 from app.schemas.bilete import BiletOut, BiletResponse, BiletHATEOAS
+from app.schemas.join_pe import JoinOut, JoinResponse, JoinHATEOAS
+from app.models.join_pe import Join_pe
 
 
 base_url = '/api/event-manager'
@@ -13,7 +15,9 @@ def add_navigation_routes_event(event: EvenimentOut):
                                  'parent' : {'href' : f'{base_url}/events'},
                                  'update' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'PUT'},
                                  'delete' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'DELETE'},
-                                 'create' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'POST'}
+                                 'create' : {'href' : f'{base_url}/events/{event.ID}', 'type' : 'POST'},
+                                 'packets' : {'href' : f'{base_url}/events/{event.ID}/event-packets'},
+                                 'tickets' : {'href' : f'{base_url}/events/{event.ID}/tickets'}
                                  })
     return EvenimentResponse(eveniment = resp)
 
@@ -25,7 +29,10 @@ def add_navigation_routes_packet(packet: PachetOut):
                                  'parent' : {'href' : f'{base_url}/event-packets'},
                                  'update' : {'href' : f'{base_url}/event-packets/{packet.ID}', 'type' : 'PUT'},
                                  'delete' : {'href' : f'{base_url}/event-packets/{packet.ID}', 'type' : 'DELETE'},
-                                 'create' : {'href' : f'{base_url}/event-packets/{packet.ID}', 'type' : 'POST'}
+                                 'create' : {'href' : f'{base_url}/event-packets/{packet.ID}', 'type' : 'POST'},
+                                 'events' : {'href' : f'{base_url}/event-packets/{packet.ID}/events'},
+                                 'add-event' : {'href' : f'{base_url}/event-packets/{packet.ID}/events', 'type' : 'POST'},
+                                 'tickets' : {'href' : f'{base_url}/event-packets/{packet.ID}/tickets'}
                                  })
     return PachetResponse(pachet = resp)
 
@@ -43,4 +50,11 @@ def add_navigation_routes_ticket(ticket: BiletOut):
     return BiletResponse(bilet = resp)
 
 
-
+def add_navigation_routes_join(join: Join_pe):
+    join_out = JoinOut.from_orm(join)
+    resp = JoinHATEOAS(**join_out.dict(),
+                       links={
+                           'parent' : {'href' : f'{base_url}/event-pakets/{join.PachetID}/events'},
+                           'delete' : {'href' : f'{base_url}/event-pakets/{join.PachetID}/events/{join.EvenimentID}', 'type' : 'DELETE'}
+                           })
+    return JoinResponse(join = resp)

@@ -9,3 +9,4 @@ class Pachete(Base):
     nume = Column(String(50), unique=True, nullable=False)
     locatie = Column(String(50), nullable=False)
     descriere = Column(String(255), nullable=True)
+    numarLocuri = Column(Integer, nullable=False)

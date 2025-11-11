@@ -6,4 +6,3 @@ class Join_pe(Base):
 
     PachetID = Column(Integer, ForeignKey("PACHETE.ID"), primary_key=True)
     EvenimentID = Column(Integer, ForeignKey("EVENIMENTE.ID"), primary_key=True)
-    numarLocuri = Column(Integer, nullable=False)

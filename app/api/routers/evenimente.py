@@ -2,12 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.external.database import get_db
 from app.external.hateoas import add_navigation_routes_event, add_navigation_routes_packet, add_navigation_routes_ticket
-from app.crud.read import get_all_events, get_event_by_id, get_event_by_name, get_packets_by_event_id
+from app.crud.read import get_all_events, get_event_by_id, get_event_by_name, get_packets_by_event_id, get_tickets_by_event
 from app.crud.create import create_event
 from app.crud.delete import delete_event
 from app.crud.update import update_event_by_id
 from app.schemas.evenimente import EvenimentCreate, EvenimentOut, EvenimentUpdate, EvenimentResponse, EvenimentListResponse, EvenimentHATEOAS
 from app.schemas.pachete import PachetListResponse, PachetHATEOAS
+from app.schemas.bilete import BiletListResponse
 
 base_url = '/api/event-manager'
 
@@ -64,6 +65,7 @@ def update_event(event_id: int, new_event: EvenimentUpdate, db: Session = Depend
     return add_navigation_routes_event(update_event_by_id(db, event, new_event))
 
 
+#------------------------------------------------------------------------------------------
 @router.get('/events/{id}/event-packets', response_model=PachetListResponse)
 def read_packets_from_event(id: int, db: Session = Depends(get_db)):
     event = get_event_by_id(db, id)
@@ -74,6 +76,18 @@ def read_packets_from_event(id: int, db: Session = Depends(get_db)):
     resp = [add_navigation_routes_packet(p) for p in packets]
     return PachetListResponse(links = {'self' : {'href' : f'{base_url}/events/{id}/event-packets'}, 'parent' : {'href' : f'{base_url}/events/{id}'}}, pachete=resp)
 
+
+#------------------------------------------------------------------------------------------
+@router.get('/events/{id}/tickets', response_model=BiletListResponse)
+def tickets_select_by_event(id: int, db: Session = Depends(get_db)):
+    event = get_event_by_id(db, id)
+    if not event:
+        raise HTTPException(status_code=404 , detail='Event not found')
+
+    tickets = get_tickets_by_event(db, id)
+    resp = [add_navigation_routes_ticket(t) for t in tickets]
+
+    return BiletListResponse(links = {'self' : {'href' : f'{base_url}/events/{id}/tickets'}}, bilete = resp)
 
 
 

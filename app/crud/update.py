@@ -25,6 +25,7 @@ def update_packet_by_id(db: Session, old_packet: Pachete, new_packet: PachetUpda
     old_packet.nume = new_packet.nume
     old_packet.locatie = new_packet.locatie
     old_packet.descriere = new_packet.descriere
+    old_packet.numarLocuri = new_packet.numarLocuri
 
     db.commit()
     db.refresh(old_packet)

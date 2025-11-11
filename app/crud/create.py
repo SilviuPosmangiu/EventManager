@@ -5,6 +5,8 @@ from app.models.pachete import Pachete
 from app.schemas.pachete import PachetCreate
 from app.models.bilete import Bilete
 from app.schemas.bilete import BiletCreate
+from app.models.join_pe import Join_pe
+from app.schemas.join_pe import JoinCreate
 
 def create_event(db: Session, new_event_schema: EvenimentCreate):
     new_event = Evenimente(**new_event_schema.dict())
@@ -54,3 +56,12 @@ def create_ticket(db: Session, new_ticket_schema: BiletCreate):
     db.commit()
 
     return new_ticket
+
+
+def create_join_pe(db: Session, new_join_schema: JoinCreate, packet_id: int):
+    new_join = Join_pe(EvenimentID = new_join_schema.EvenimentID, PachetID = packet_id)
+
+    db.add(new_join)
+    db.commit()
+
+    return new_join
