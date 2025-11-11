@@ -19,8 +19,11 @@ router = APIRouter(
 
 
 @router.get('/events', response_model=EvenimentListResponse)
-def events_list(db: Session = Depends(get_db)):
-    events = get_all_events(db)
+def events_list(db: Session = Depends(get_db),
+                location: str | None = None,
+                name: str | None = None,
+                type: str | None = None):
+    events = get_all_events(db, location, name, type)
     resp = [add_navigation_routes_event(e) for e in events]
 
     return EvenimentListResponse(links = {'self' : {'href' : f'{base_url}/events'}}, evenimente = resp)

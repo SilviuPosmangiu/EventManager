@@ -1,12 +1,25 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.models.evenimente import Evenimente
 from app.models.pachete import Pachete
 from app.models.bilete import Bilete
 from app.models.join_pe import Join_pe
 from app.schemas.bilete import BiletCreate
 
-def get_all_events(db: Session):
-    return db.query(Evenimente).all()
+def get_all_events(db: Session,
+                   location: str | None = None,
+                   name: str | None = None,
+                   type: str | None = None):
+    query = db.query(Evenimente)
+    
+    if location:
+        query = query.filter(Evenimente.locatie == location)
+    if name:
+        query = query.filter(Evenimente.nume.like(f'%{name}%'))
+    if type:
+        query = query.filter(Evenimente.tip == type)
+
+    return query.all()
 
 
 def get_event_by_id(db: Session, event_id: int):
@@ -17,8 +30,21 @@ def get_event_by_name(db: Session, event_name: str):
     return db.query(Evenimente).filter(Evenimente.nume == event_name).first()
 
 
-def get_all_packets(db: Session):
-    return db.query(Pachete).all()
+def get_all_packets(db: Session,
+                    page: int | None,
+                    items_per_page: int | None,
+                    available_tickets: int | None):
+    query = db.query(Pachete)
+
+    if available_tickets:
+        subquery = (db.query(Bilete.PachetID.label('pachet_id'), func.count(Bilete.COD).label('bilete_vandute')).group_by(Bilete.PachetID).subquery())
+        query = query.outerjoin(subquery, Pachete.ID == subquery.c.pachet_id).filter(Pachete.numarLocuri - func.coalesce(subquery.c.bilete_vandute, 0) >= available_tickets)
+    if page:
+        if not items_per_page:
+            items_per_page = 2
+        query = query.offset((page - 1) * items_per_page).limit(items_per_page)
+
+    return query.all()
 
 
 def get_packet_by_id(db: Session, packet_id: int):

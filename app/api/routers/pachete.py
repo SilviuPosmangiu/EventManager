@@ -20,8 +20,11 @@ router = APIRouter(
 
 
 @router.get('/event-packets', response_model=PachetListResponse)
-def packets_list(db: Session = Depends(get_db)):
-    packets = get_all_packets(db)
+def packets_list(db: Session = Depends(get_db),
+                 page: int | None = None,
+                 items_per_page: int | None = None,
+                 available_tickets: int | None = None):
+    packets = get_all_packets(db, page, items_per_page, available_tickets)
     resp = [add_navigation_routes_packet(p) for p in packets]
 
     return PachetListResponse(links = {'self' : {'href' : f'{base_url}/event-packets'}}, pachete = resp)
