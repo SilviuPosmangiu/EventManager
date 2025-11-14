@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
-from app.models.evenimente import Evenimente
-from app.schemas.evenimente import EvenimentUpdate
-from app.models.pachete import Pachete
-from app.schemas.pachete import PachetUpdate
-from app.models.bilete import Bilete
-from app.schemas.bilete import BiletUpdate
+from events_api.models.evenimente import Evenimente
+from events_api.schemas.evenimente import EvenimentUpdate
+from events_api.models.pachete import Pachete
+from events_api.schemas.pachete import PachetUpdate
+from events_api.models.bilete import Bilete
+from events_api.schemas.bilete import BiletUpdate
 
 def update_event_by_id(db: Session, old_event: Evenimente, new_event: EvenimentUpdate):
     old_event.ID_OWNER = new_event.ID_OWNER

@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from app.external.database import get_db
-from app.external.hateoas import add_navigation_routes_ticket
-from app.crud.read import get_all_tickets, get_ticket_by_code, get_available_tickets, get_event_by_id, get_packet_by_id
-from app.crud.create import create_ticket
-from app.crud.delete import delete_ticket
-from app.crud.update import update_ticket_by_code
-from app.schemas.bilete import BiletCreate, BiletOut, BiletUpdate, BiletResponse, BiletListResponse, BiletHATEOAS
+from events_api.external.database import get_db
+from events_api.external.hateoas import add_navigation_routes_ticket
+from events_api.crud.read import get_all_tickets, get_ticket_by_code, get_available_tickets, get_event_by_id, get_packet_by_id
+from events_api.crud.create import create_ticket
+from events_api.crud.delete import delete_ticket
+from events_api.crud.update import update_ticket_by_code
+from events_api.schemas.bilete import BiletCreate, BiletOut, BiletUpdate, BiletResponse, BiletListResponse, BiletHATEOAS
 
 base_url = '/api/event-manager'
 
@@ -18,6 +18,8 @@ router = APIRouter(
 
 @router.get('/tickets', response_model=BiletListResponse)
 def tickets_list(db: Session = Depends(get_db)):
+    if not db:
+        raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
     tickets = get_all_tickets(db)
     resp = [add_navigation_routes_ticket(t) for t in tickets]
 
@@ -26,6 +28,8 @@ def tickets_list(db: Session = Depends(get_db)):
 
 @router.get('/tickets/{cod}', response_model=BiletResponse)
 def ticket_select(cod: str, db: Session = Depends(get_db)):
+    if not db:
+        raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
     resp = get_ticket_by_code(db, cod)
     if resp == None:
         raise HTTPException(status_code=404, detail='Ticket Not Found')
@@ -34,6 +38,8 @@ def ticket_select(cod: str, db: Session = Depends(get_db)):
 
 @router.post('/tickets', response_model=BiletResponse, status_code=status.HTTP_201_CREATED)
 def add_ticket(new_ticket: BiletCreate, db:Session = Depends(get_db)):
+    if not db:
+        raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
     if (new_ticket.EvenimentID != None and new_ticket.PachetID != None) or (new_ticket.EvenimentID == None and new_ticket.PachetID == None):
         raise HTTPException(status_code=422, detail='Content Not Valid: only one of \'EvenimentID\' or \'PachetID\' should be provided')
     if new_ticket.EvenimentID != None and get_event_by_id(db, new_ticket.EvenimentID) == None:
@@ -48,6 +54,8 @@ def add_ticket(new_ticket: BiletCreate, db:Session = Depends(get_db)):
 
 @router.delete('/tickets/{cod}', response_model=BiletResponse)
 def remove_ticket(cod: str, db: Session = Depends(get_db)):
+    if not db:
+        raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
     ticket = get_ticket_by_code(db, cod)
     if not ticket:
         raise HTTPException(status_code=404, detail='Ticket not found')
@@ -58,6 +66,8 @@ def remove_ticket(cod: str, db: Session = Depends(get_db)):
 
 @router.put('/tickets/{cod}', response_model=BiletResponse)
 def update_ticket(cod: str, new_ticket: BiletUpdate, db: Session = Depends(get_db)):
+    if not db:
+        raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
     ticket = get_ticket_by_code(db, cod)
     if not ticket:
         raise HTTPException(status_code=404, detail='Ticket Not Found')

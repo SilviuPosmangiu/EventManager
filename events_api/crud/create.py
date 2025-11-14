@@ -1,12 +1,12 @@
 from sqlalchemy.orm import Session
-from app.models.evenimente import Evenimente
-from app.schemas.evenimente import EvenimentCreate
-from app.models.pachete import Pachete
-from app.schemas.pachete import PachetCreate
-from app.models.bilete import Bilete
-from app.schemas.bilete import BiletCreate
-from app.models.join_pe import Join_pe
-from app.schemas.join_pe import JoinCreate
+from events_api.models.evenimente import Evenimente
+from events_api.schemas.evenimente import EvenimentCreate
+from events_api.models.pachete import Pachete
+from events_api.schemas.pachete import PachetCreate
+from events_api.models.bilete import Bilete
+from events_api.schemas.bilete import BiletCreate
+from events_api.models.join_pe import Join_pe
+from events_api.schemas.join_pe import JoinCreate
 
 def create_event(db: Session, new_event_schema: EvenimentCreate):
     new_event = Evenimente(**new_event_schema.dict())

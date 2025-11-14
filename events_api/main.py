@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api.routers import evenimente, pachete, bilete
+from events_api.api.routers import evenimente, pachete, bilete
 
 
 app = FastAPI(

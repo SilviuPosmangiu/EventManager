@@ -1,8 +1,8 @@
-from app.schemas.evenimente import EvenimentOut, EvenimentResponse, EvenimentHATEOAS
-from app.schemas.pachete import PachetOut, PachetResponse, PachetHATEOAS
-from app.schemas.bilete import BiletOut, BiletResponse, BiletHATEOAS
-from app.schemas.join_pe import JoinOut, JoinResponse, JoinHATEOAS
-from app.models.join_pe import Join_pe
+from events_api.schemas.evenimente import EvenimentOut, EvenimentResponse, EvenimentHATEOAS
+from events_api.schemas.pachete import PachetOut, PachetResponse, PachetHATEOAS
+from events_api.schemas.bilete import BiletOut, BiletResponse, BiletHATEOAS
+from events_api.schemas.join_pe import JoinOut, JoinResponse, JoinHATEOAS
+from events_api.models.join_pe import Join_pe
 
 
 base_url = '/api/event-manager'

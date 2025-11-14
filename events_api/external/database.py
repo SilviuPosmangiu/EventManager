@@ -15,7 +15,14 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 def get_db():
-    db = SessionLocal()
+    try:
+        db = SessionLocal()
+        
+        db.connection()
+    except Exception as e:
+        print("Eroare la conectarea la baza de date: ", e)
+        yield None
+        return
     try:
         yield db
     finally:

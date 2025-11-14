@@ -1,11 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, PositiveInt, constr
 
 class PachetBase(BaseModel):
     ID_OWNER : int
-    nume : str
-    locatie : str
-    descriere: str | None
-    numarLocuri: int
+    nume : constr(max_length=50)
+    locatie : constr(max_length=50)
+    descriere: constr(max_length=255) | None
+    numarLocuri: PositiveInt
 
 
 class PachetCreate(PachetBase):

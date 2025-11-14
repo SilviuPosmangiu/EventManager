@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from app.models.evenimente import Evenimente
-from app.models.pachete import Pachete
-from app.models.bilete import Bilete
-from app.models.join_pe import Join_pe
-from app.schemas.bilete import BiletCreate
+from events_api.models.evenimente import Evenimente
+from events_api.models.pachete import Pachete
+from events_api.models.bilete import Bilete
+from events_api.models.join_pe import Join_pe
+from events_api.schemas.bilete import BiletCreate
 
 def get_all_events(db: Session,
                    location: str | None = None,

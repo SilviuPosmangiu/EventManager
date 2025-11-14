@@ -1,12 +1,12 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, PositiveInt, constr
 
 class EvenimentBase(BaseModel):
     ID_OWNER: int 
-    nume: str
-    locatie: str
-    tip: str
-    descriere: str | None
-    numarLocuri: int 
+    nume: constr(max_length=50)
+    locatie: constr(max_length=50)
+    tip: constr(max_length=50)
+    descriere: constr(max_length=255) | None
+    numarLocuri: PositiveInt
 
 
 class EvenimentCreate(EvenimentBase):
