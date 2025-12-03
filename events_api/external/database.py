@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv("DATABASE_EVENIMENTE_URL")
 DEBUG = (os.getenv("DEBUG") == "True")
 
 engine = create_engine(DATABASE_URL, echo=DEBUG)
