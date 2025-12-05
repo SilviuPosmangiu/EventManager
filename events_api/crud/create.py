@@ -28,27 +28,26 @@ def create_packet(db: Session, new_packet_schema: PachetCreate):
     return new_packet
 
 
-def create_ticket(db: Session, new_ticket_schema: BiletCreate):
+def create_ticket(db: Session, cod: str, new_ticket_schema: BiletCreate):
     id_event = new_ticket_schema.EvenimentID
     id_packet = new_ticket_schema.PachetID
-    cod = ''
 
-    if id_event is not None:
-        last = db.query(Bilete).filter(Bilete.EvenimentID == id_event).order_by(Bilete.COD.desc()).first()
-        if last != None:
-            last_code = last.COD
-            num = int(last_code.split('-')[2]) + 1
-        else:
-            num = 1
-        cod = 'BE-' + str(id_event).zfill(3) + '-' + str(num).zfill(6)
-    if id_packet is not None:
-        last = db.query(Bilete).filter(Bilete.PachetID == id_packet).order_by(Bilete.COD.desc()).first()
-        if last != None:
-            last_code = last.COD
-            num = int(last_code.split('-')[2]) + 1
-        else:
-            num = 1
-        cod = 'BP-' + str(id_packet).zfill(3) + '-' + str(num).zfill(6)
+    # if id_event is not None:
+    #     last = db.query(Bilete).filter(Bilete.EvenimentID == id_event).order_by(Bilete.COD.desc()).first()
+    #     if last != None:
+    #         last_code = last.COD
+    #         num = int(last_code.split('-')[2]) + 1
+    #     else:
+    #         num = 1
+    #     cod = 'BE-' + str(id_event).zfill(3) + '-' + str(num).zfill(6)
+    # if id_packet is not None:
+    #     last = db.query(Bilete).filter(Bilete.PachetID == id_packet).order_by(Bilete.COD.desc()).first()
+    #     if last != None:
+    #         last_code = last.COD
+    #         num = int(last_code.split('-')[2]) + 1
+    #     else:
+    #         num = 1
+    #     cod = 'BP-' + str(id_packet).zfill(3) + '-' + str(num).zfill(6)
 
     new_ticket = Bilete(COD = cod, EvenimentID = id_event, PachetID = id_packet)
 

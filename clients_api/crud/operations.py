@@ -3,6 +3,9 @@ from clients_api.models.client import Client
 from pydantic import EmailStr
 from typing import Optional, List
 from bson import ObjectId
+import uuid
+
+from events_api.schemas.bilete import BiletCreate
 
 
 async def get_client_by_id(client_id: str):
@@ -36,3 +39,13 @@ def get_client_full_tickets(client: Client):
         else:
             continue
     return tickets_full
+
+def create_ticket(ticket: BiletCreate):
+    cod = str(uuid.uuid4())
+    print(ticket.model_dump_json())
+    resp = requests.put(f'https://localhost:8443/api/event-manager/tickets/{cod}', json=ticket.model_dump(), verify=False)
+    return resp
+
+def request_ticket_delete(ticket_code: str):
+    resp = requests.delete(f'https://localhost:8443/api/event-manager/tickets/{ticket_code}', verify=False)
+    return resp

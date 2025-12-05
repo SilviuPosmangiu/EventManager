@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from clients_api.crud.operations import *
 from clients_api.external.database import check_db_connection
+from clients_api.schemas.bilete import BiletCreate
 
 base_url = '/api/clients-manager'
 
@@ -20,15 +21,16 @@ async def client_select(client_id :str):
     return client
 
 
-@router.get('/clients/{client_email}')
-async def client_select_by_email(client_email :str):
-    if not await check_db_connection():
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
-    print(client_email)
-    client = await get_client_by_email(client_email)
-    if client is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
-    return client
+# @router.get('/clients/{client_email}')
+# async def client_select_by_email(client_email :str):
+#     if not await check_db_connection():
+#         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
+#     print("aici")
+#     print(client_email)
+#     client = await get_client_by_email(client_email)
+#     if client is None:
+#         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+#     return client
 
 
 @router.get('/clients/{client_id}/tickets')
@@ -52,16 +54,49 @@ async def add_client(client: Client):
     return new_client
 
 
-@router.post('/clients/{client_id}/add-ticket/{ticket_id}')
-async def add_ticket_to_client(client_id :str, ticket_id :str):
+# @router.post('/clients/{client_id}/add-ticket/{ticket_id}')
+# async def add_ticket_to_client(client_id :str, ticket_id :str):
+#     if not await check_db_connection():
+#         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
+
+
+# @router.post('/clients/{client_id}/remove-ticket/{ticket_id}')
+# async def remove_ticket_from_client(client_id :str, ticket_id :str):
+#     if not await check_db_connection():
+#         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
+
+@router.post('/clients/{client_id}/tickets')
+async def add_ticket_to_client(client_id :str, ticket: BiletCreate):
     if not await check_db_connection():
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
+    client = await get_client_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+    resp = create_ticket(ticket)
+    if resp.status_code == 409 and resp.json().get('detail') == 'Ticket with this code already exists':
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="There was a problem creating the ticket. Please try again.")
+    elif resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=resp.json().get('detail'))
+    
+    client.bilete.append(resp.json().get('bilet').get('COD'))
+    await client.replace()
+    return resp.json()
 
-
-@router.post('/clients/{client_id}/remove-ticket/{ticket_id}')
+@router.delete('/clients/{client_id}/tickets/{ticket_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def remove_ticket_from_client(client_id :str, ticket_id :str):
     if not await check_db_connection():
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
+    client = await get_client_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+    if ticket_id not in client.bilete:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found for this client")
+    resp = request_ticket_delete(ticket_id)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=resp.json().get('detail'))
+    client.bilete.remove(ticket_id)
+    await client.replace()
+    
 
 
 @router.put('/clients/{client_id}')

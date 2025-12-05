@@ -36,20 +36,20 @@ def ticket_select(cod: str, db: Session = Depends(get_db)):
     return add_navigation_routes_ticket(resp)
 
 
-@router.post('/tickets', response_model=BiletResponse, status_code=status.HTTP_201_CREATED)
-def add_ticket(new_ticket: BiletCreate, db:Session = Depends(get_db)):
-    if not db:
-        raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
-    if (new_ticket.EvenimentID != None and new_ticket.PachetID != None) or (new_ticket.EvenimentID == None and new_ticket.PachetID == None):
-        raise HTTPException(status_code=422, detail='Content Not Valid: only one of \'EvenimentID\' or \'PachetID\' should be provided')
-    if new_ticket.EvenimentID != None and get_event_by_id(db, new_ticket.EvenimentID) == None:
-        raise HTTPException(status_code=404, detail='Event Does Not Exist')
-    if new_ticket.PachetID != None and get_packet_by_id(db, new_ticket.PachetID) == None:
-        raise HTTPException(status_code=404, detail='Packet Does Not Exist')
-    if get_available_tickets(db, new_ticket) <= 0:
-        raise HTTPException(status_code=409, detail='No Available Tickets')
+# @router.post('/tickets', response_model=BiletResponse, status_code=status.HTTP_201_CREATED)
+# def add_ticket(new_ticket: BiletCreate, db:Session = Depends(get_db)):
+#     if not db:
+#         raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
+#     if (new_ticket.EvenimentID != None and new_ticket.PachetID != None) or (new_ticket.EvenimentID == None and new_ticket.PachetID == None):
+#         raise HTTPException(status_code=422, detail='Content Not Valid: only one of \'EvenimentID\' or \'PachetID\' should be provided')
+#     if new_ticket.EvenimentID != None and get_event_by_id(db, new_ticket.EvenimentID) == None:
+#         raise HTTPException(status_code=404, detail='Event Does Not Exist')
+#     if new_ticket.PachetID != None and get_packet_by_id(db, new_ticket.PachetID) == None:
+#         raise HTTPException(status_code=404, detail='Packet Does Not Exist')
+#     if get_available_tickets(db, new_ticket) <= 0:
+#         raise HTTPException(status_code=409, detail='No Available Tickets')
 
-    return add_navigation_routes_ticket(create_ticket(db, new_ticket))
+#     return add_navigation_routes_ticket(create_ticket(db, new_ticket))
 
 
 @router.delete('/tickets/{cod}', response_model=BiletResponse)
@@ -65,12 +65,12 @@ def remove_ticket(cod: str, db: Session = Depends(get_db)):
 
 
 @router.put('/tickets/{cod}', response_model=BiletResponse)
-def update_ticket(cod: str, new_ticket: BiletUpdate, db: Session = Depends(get_db)):
+def add_ticket(cod: str, new_ticket: BiletUpdate, db: Session = Depends(get_db)):
     if not db:
         raise HTTPException(status_code=502, detail='The server was unable to complete your request. Please try again later.')
     ticket = get_ticket_by_code(db, cod)
-    if not ticket:
-        raise HTTPException(status_code=404, detail='Ticket Not Found')
+    if ticket:
+        raise HTTPException(status_code=409, detail='Ticket with this code already exists')
     if (new_ticket.EvenimentID != None and new_ticket.PachetID != None) or (new_ticket.EvenimentID == None and new_ticket.PachetID == None):
         raise HTTPException(status_code=422, detail='Content Not Valid: only one of \'EvenimentID\' or \'PachetID\' should be provided')
     if new_ticket.EvenimentID != None and get_event_by_id(db, new_ticket.EvenimentID) == None:
@@ -80,7 +80,7 @@ def update_ticket(cod: str, new_ticket: BiletUpdate, db: Session = Depends(get_d
     if get_available_tickets(db, new_ticket) <= 0:
         raise HTTPException(status_code=409, detail='No Available Tickets')
 
-    return add_navigation_routes_ticket(update_ticket_by_code(db, ticket, new_ticket))
+    return add_navigation_routes_ticket(create_ticket(db, cod, new_ticket))
 
 
 
