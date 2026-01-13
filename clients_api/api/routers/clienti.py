@@ -73,9 +73,9 @@ async def add_ticket_to_client(client_id :str, ticket: BiletCreate):
     if client is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
     resp = create_ticket(ticket)
-    if resp.status_code == 409 and resp.json().get('detail') == 'Ticket with this code already exists':
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="There was a problem creating the ticket. Please try again.")
-    elif resp.status_code != 200:
+    while resp.status_code == 409 and resp.json().get('detail') == 'Ticket with this code already exists':
+        resp = create_ticket(ticket)
+    if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.json().get('detail'))
     
     client.bilete.append(resp.json().get('bilet').get('COD'))
@@ -118,5 +118,7 @@ async def delete_client(client_id :str):
     client = await get_client_by_id(client_id)
     if client is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+    if len(client.bilete) > 0:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Client has tickets assigned and cannot be deleted")
     await client.delete()
 

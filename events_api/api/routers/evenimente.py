@@ -18,7 +18,7 @@ router = APIRouter(
         )
 
 
-@router.get('/events', response_model=EvenimentListResponse) # 502 daca returneaza eroare din baza de date
+@router.get('/events', response_model=EvenimentListResponse)
 def events_list(db: Session = Depends(get_db),
                 location: str | None = None,
                 name: str | None = None,

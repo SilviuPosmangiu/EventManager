@@ -17,22 +17,21 @@ INSERT INTO EVENIMENTE (ID_OWNER, nume, locatie, tip, descriere, numarLocuri) VA
 (3, 'ArtExpo', 'București', 'Expoziție', 'Expoziție internațională de artă modernă', 1500);
 
 -- ==========================================
-INSERT INTO PACHETE (ID_OWNER, nume, locatie, descriere) VALUES
-(1, 'Tech Premium', 'Iași', 'Acces complet la toate prezentările și workshop-urile'),
-(2, 'MusicPass', 'Cluj', 'Acces general la toate scenele'),
-(3, 'ArtVIP', 'București', 'Acces VIP și tur ghidat la expoziție');
+INSERT INTO PACHETE (ID_OWNER, nume, locatie, descriere, numarLocuri) VALUES
+(1, 'Tech Premium', 'Iași', 'Acces complet la toate prezentările și workshop-urile', 50),
+(2, 'MusicPass', 'Cluj', 'Acces general la toate scenele', 100),
+(3, 'ArtVIP', 'București', 'Acces VIP și tur ghidat la expoziție', 30);
 
 -- ==========================================
-INSERT INTO JOIN_PE (PachetID, EvenimentID, numarLocuri) VALUES
-(1, 1, 50),  -- Pachet "Tech Premium" -> Tech Summit
-(2, 2, 100), -- Pachet "MusicPass" -> MusicFest
-(3, 3, 30),  -- Pachet "ArtVIP" -> ArtExpo
-(2, 1, 10);  -- Pachet "MusicPass" oferă și 10 locuri la Tech Summit
-
+INSERT INTO JOIN_PE (PachetID, EvenimentID) VALUES
+(1, 1),  -- Pachet "Tech Premium" -> Tech Summit
+(2, 2), -- Pachet "MusicPass" -> MusicFest
+(3, 3),  -- Pachet "ArtVIP" -> ArtExpo
+(2, 1);  -- Pachet "MusicPass" oferă și 10 locuri la Tech Summit
 -- ==========================================
 INSERT INTO BILETE (COD, PachetID, EvenimentID) VALUES
-('BILET001', 1, 1),
-('BILET002', 1, 1),
-('BILET003', 2, 2),
-('BILET004', 2, 1),
-('BILET005', 3, 3);
+('BILET001', 1, NULL),
+('BILET002', NULL, 1),
+('BILET003', NULL, 2),
+('BILET004', 2, NULL),
+('BILET005', 3, NULL);

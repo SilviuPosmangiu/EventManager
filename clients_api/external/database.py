@@ -7,7 +7,7 @@ from clients_api.models.client import Client
 
 load_dotenv()
 
-MONGO_URL = os.getenv("DATABASE_CLIENTI_URL")
+MONGO_URL = os.getenv("DATABASEURL")
 
 async def init_db():
     client = AsyncIOMotorClient(MONGO_URL)
