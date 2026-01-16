@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-from . import idm_service_pb2 as idm__service__pb2
+import auth_api.generated.idm_service_pb2 as idm__service__pb2
 
 GRPC_GENERATED_VERSION = '1.76.0'
 GRPC_VERSION = grpc.__version__
@@ -50,6 +50,11 @@ class IDMServiceStub(object):
                 request_serializer=idm__service__pb2.TokenRequest.SerializeToString,
                 response_deserializer=idm__service__pb2.TokenRevokeResponse.FromString,
                 _registered_method=True)
+        self.Register = channel.unary_unary(
+                '/idm.IDMService/Register',
+                request_serializer=idm__service__pb2.RegisterRequest.SerializeToString,
+                response_deserializer=idm__service__pb2.AuthResponse.FromString,
+                _registered_method=True)
 
 
 class IDMServiceServicer(object):
@@ -74,6 +79,12 @@ class IDMServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def Register(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_IDMServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -91,6 +102,11 @@ def add_IDMServiceServicer_to_server(servicer, server):
                     servicer.RevokeToken,
                     request_deserializer=idm__service__pb2.TokenRequest.FromString,
                     response_serializer=idm__service__pb2.TokenRevokeResponse.SerializeToString,
+            ),
+            'Register': grpc.unary_unary_rpc_method_handler(
+                    servicer.Register,
+                    request_deserializer=idm__service__pb2.RegisterRequest.FromString,
+                    response_serializer=idm__service__pb2.AuthResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -175,6 +191,33 @@ class IDMService(object):
             '/idm.IDMService/RevokeToken',
             idm__service__pb2.TokenRequest.SerializeToString,
             idm__service__pb2.TokenRevokeResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Register(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/idm.IDMService/Register',
+            idm__service__pb2.RegisterRequest.SerializeToString,
+            idm__service__pb2.AuthResponse.FromString,
             options,
             channel_credentials,
             insecure,

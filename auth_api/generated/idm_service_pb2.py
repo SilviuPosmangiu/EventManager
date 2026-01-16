@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11idm_service.proto\x12\x03idm\"1\n\x0b\x41uthRequest\x12\x10\n\x08username\x18\x01 \x01(\t\x12\x10\n\x08password\x18\x02 \x01(\t\"!\n\x0c\x41uthResponse\x12\x11\n\ttoken_val\x18\x01 \x01(\t\"!\n\x0cTokenRequest\x12\x11\n\ttoken_val\x18\x01 \x01(\t\"E\n\x17TokenValidationResponse\x12\x0b\n\x03sub\x18\x01 \x01(\x05\x12\x0c\n\x04role\x18\x02 \x01(\t\x12\x0f\n\x07\x65xpired\x18\x03 \x01(\x08\"\x15\n\x13TokenRevokeResponse2\xbf\x01\n\nIDMService\x12\x33\n\x0c\x41uthenticate\x12\x10.idm.AuthRequest\x1a\x11.idm.AuthResponse\x12@\n\rValidateToken\x12\x11.idm.TokenRequest\x1a\x1c.idm.TokenValidationResponse\x12:\n\x0bRevokeToken\x12\x11.idm.TokenRequest\x1a\x18.idm.TokenRevokeResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11idm_service.proto\x12\x03idm\"1\n\x0b\x41uthRequest\x12\x10\n\x08username\x18\x01 \x01(\t\x12\x10\n\x08password\x18\x02 \x01(\t\"!\n\x0c\x41uthResponse\x12\x11\n\ttoken_val\x18\x01 \x01(\t\"!\n\x0cTokenRequest\x12\x11\n\ttoken_val\x18\x01 \x01(\t\"E\n\x17TokenValidationResponse\x12\x0b\n\x03sub\x18\x01 \x01(\x05\x12\x0c\n\x04role\x18\x02 \x01(\t\x12\x0f\n\x07\x65xpired\x18\x03 \x01(\x08\"\x15\n\x13TokenRevokeResponse\"J\n\x0fRegisterRequest\x12\x10\n\x08username\x18\x01 \x01(\t\x12\x10\n\x08password\x18\x02 \x01(\t\x12\x13\n\x0b\x61\x64min_token\x18\x03 \x01(\t2\xf4\x01\n\nIDMService\x12\x33\n\x0c\x41uthenticate\x12\x10.idm.AuthRequest\x1a\x11.idm.AuthResponse\x12@\n\rValidateToken\x12\x11.idm.TokenRequest\x1a\x1c.idm.TokenValidationResponse\x12:\n\x0bRevokeToken\x12\x11.idm.TokenRequest\x1a\x18.idm.TokenRevokeResponse\x12\x33\n\x08Register\x12\x14.idm.RegisterRequest\x1a\x11.idm.AuthResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -41,6 +41,8 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_TOKENVALIDATIONRESPONSE']._serialized_end=216
   _globals['_TOKENREVOKERESPONSE']._serialized_start=218
   _globals['_TOKENREVOKERESPONSE']._serialized_end=239
-  _globals['_IDMSERVICE']._serialized_start=242
-  _globals['_IDMSERVICE']._serialized_end=433
+  _globals['_REGISTERREQUEST']._serialized_start=241
+  _globals['_REGISTERREQUEST']._serialized_end=315
+  _globals['_IDMSERVICE']._serialized_start=318
+  _globals['_IDMSERVICE']._serialized_end=562
 # @@protoc_insertion_point(module_scope)

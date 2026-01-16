@@ -25,9 +25,16 @@ message TokenValidationResponse {
 message TokenRevokeResponse {
 }
 
+message RegisterRequest{
+    string username = 1;
+    string password = 2;
+    string admin_token = 3;
+}
+
 // serviciu gRPC
 service IDMService {
     rpc Authenticate(AuthRequest) returns (AuthResponse);
     rpc ValidateToken(TokenRequest) returns (TokenValidationResponse);
     rpc RevokeToken(TokenRequest) returns (TokenRevokeResponse);
+    rpc Register(RegisterRequest) returns (AuthResponse);
 }

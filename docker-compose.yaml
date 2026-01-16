@@ -11,6 +11,8 @@ services:
     environment:
       DEBUG: "True"
       DATABASEURL: "mysql+pymysql://fastapi_user:fastapi@db_events:3306/Date"
+      AUTH_SERVICE_URL: "auth_api:50051"
+      CLIENTS_API_URL: "https://clients_api:443"
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./events_api:/app/events_api
@@ -47,6 +49,9 @@ services:
       DEBUG: "True"
       DATABASEURL: "mongodb://fastapi_user:fastapi@db_clients:27017/Clienti"
       EVENTS_API_URL: "https://events_api:443"
+      AUTH_SERVICE_URL: "auth_api:50051"
+      SERVICE_USERNAME: "service@grpc.com"
+      SERVICE_PASSWORD: "service"
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./clients_api:/app/clients_api
@@ -54,6 +59,7 @@ services:
       - app_net
     depends_on:
       - events_api
+      - db_clients
 
   db_clients:
     image: mongo:6
@@ -106,6 +112,24 @@ services:
       - ./docker/auth_api/db_users:/docker-entrypoint-initdb.d:ro
     networks:
       - app_net
+
+  auth_gateway_api:
+    build:
+      context: .
+      dockerfile: docker/auth_gatway_api/Dockerfile
+    container_name: auth_gateway_api
+    ports:
+      - "8445:443"
+    environment:
+      DEBUG: "True"
+      AUTH_SERVICE_URL: "auth_api:50051"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./auth_gateway_api:/app/auth_gateway_api
+    networks:
+      - app_net
+    depends_on:
+      - auth_api
 
 
 networks:

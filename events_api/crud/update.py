@@ -7,7 +7,6 @@ from events_api.models.bilete import Bilete
 from events_api.schemas.bilete import BiletUpdate
 
 def update_event_by_id(db: Session, old_event: Evenimente, new_event: EvenimentUpdate):
-    old_event.ID_OWNER = new_event.ID_OWNER
     old_event.nume = new_event.nume
     old_event.locatie = new_event.locatie
     old_event.tip = new_event.tip
@@ -21,7 +20,6 @@ def update_event_by_id(db: Session, old_event: Evenimente, new_event: EvenimentU
 
 
 def update_packet_by_id(db: Session, old_packet: Pachete, new_packet: PachetUpdate):
-    old_packet.ID_OWNER = new_packet.ID_OWNER
     old_packet.nume = new_packet.nume
     old_packet.locatie = new_packet.locatie
     old_packet.descriere = new_packet.descriere

@@ -37,7 +37,7 @@ class IDMServiceServicer(idm_service_pb2_grpc.IDMServiceServicer):
             token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
             return idm_service_pb2.AuthResponse(token_val=token)
         except Exception as e:
-            context.abort(grpc.StatusCode.INTERNAL, f'Internal error: {e}')
+            context.abort(grpc.StatusCode.INTERNAL, f'Internal error: {e.details()}')
         finally:
             db_gen.close()
     
@@ -62,14 +62,60 @@ class IDMServiceServicer(idm_service_pb2_grpc.IDMServiceServicer):
         if token in blacklist:
             return idm_service_pb2.TokenRevokeResponse()
         try:
-            payload = jwt.decode(token, SECRET_KEY, algorithms=['HS256'], options={"verify_exp": False})
-            jti = payload.get('jti')
             blacklist.add(token)
             return idm_service_pb2.TokenRevokeResponse()
-        except jwt.InvalidTokenError:
-            blacklist.add(token)
-            return idm_service_pb2.TokenRevokeResponse()
+        except Exception as e:
+            context.abort(grpc.StatusCode.INTERNAL, f'Internal error: {e}')
+
+    
+    def Register(self, request, context):
+        db_gen = get_db()
+        db = next(db_gen, None)
+        if db is None:
+            context.abort(grpc.StatusCode.UNAVAILABLE, 'Database unavailable')
+        try:
+            existing_user = db.query(Utilizatori).filter(Utilizatori.email == request.username).first()
+            print("exista deja user")
+            if existing_user:
+                context.abort(grpc.StatusCode.ALREADY_EXISTS, 'User already exists')
+
+            new_user = Utilizatori(
+                email=request.username,
+                parola=request.password,
+                rol='client'
+            )
+            if request.admin_token != "":
+                if request.admin_token in blacklist:
+                    context.abort(grpc.StatusCode.PERMISSION_DENIED, 'Invalid admin token')
+                payload = jwt.decode(request.admin_token, SECRET_KEY, algorithms=['HS256'])
+                if payload.get('role') != 'admin':
+                    context.abort(grpc.StatusCode.PERMISSION_DENIED, 'Invalid admin token')
+
+                new_user.rol = 'event-owner'
             
+            db.add(new_user)
+            db.commit()
+            db.refresh(new_user)
+
+            jti = str(uuid.uuid4())
+            payload = {
+                'iss': 'http://auth_api:50051',
+                'sub': str(new_user.id),
+                'username': new_user.email,
+                'role': new_user.rol,
+                'jti': jti,
+                'exp': int(time.time()) + 3600  # 3600 seconds = 1 hour
+            }
+            token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
+            return idm_service_pb2.AuthResponse(token_val=token)
+        except (jwt.InvalidTokenError, jwt.ExpiredSignatureError):
+            blacklist.add(request.admin_token)
+            context.abort(grpc.StatusCode.PERMISSION_DENIED, 'Invalid admin token')
+        except Exception:
+            context.abort(grpc.StatusCode.INTERNAL, f'Internal error')
+        finally:
+            db_gen.close()
+
     
 def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))

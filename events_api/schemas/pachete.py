@@ -1,7 +1,8 @@
+from typing import Optional
 from pydantic import BaseModel, PositiveInt, constr
 
 class PachetBase(BaseModel):
-    ID_OWNER : int
+    ID_OWNER : Optional[int] = None
     nume : constr(max_length=50)
     locatie : constr(max_length=50)
     descriere: constr(max_length=255) | None

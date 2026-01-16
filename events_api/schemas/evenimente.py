@@ -1,7 +1,8 @@
 from pydantic import BaseModel, PositiveInt, constr
+from typing import Optional
 
 class EvenimentBase(BaseModel):
-    ID_OWNER: int 
+    ID_OWNER: Optional[int] = None
     nume: constr(max_length=50)
     locatie: constr(max_length=50)
     tip: constr(max_length=50)

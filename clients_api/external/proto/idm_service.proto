@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package idm;
+
+// mesaje
+message AuthRequest {
+    string username = 1;
+    string password = 2;
+}
+
+message AuthResponse {
+    string token_val = 1;
+}
+
+message TokenRequest {
+    string token_val = 1;
+}
+
+message TokenValidationResponse {
+    int32 sub = 1;
+    string role = 2;
+    bool expired = 3;
+}
+
+message TokenRevokeResponse {
+}
+
+message RegisterRequest{
+    string username = 1;
+    string password = 2;
+    string admin_token = 3;
+}
+
+// serviciu gRPC
+service IDMService {
+    rpc Authenticate(AuthRequest) returns (AuthResponse);
+    rpc ValidateToken(TokenRequest) returns (TokenValidationResponse);
+    rpc RevokeToken(TokenRequest) returns (TokenRevokeResponse);
+    rpc Register(RegisterRequest) returns (AuthResponse);
+}

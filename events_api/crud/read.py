@@ -1,3 +1,5 @@
+import os
+import requests
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from events_api.models.evenimente import Evenimente
@@ -5,6 +7,8 @@ from events_api.models.pachete import Pachete
 from events_api.models.bilete import Bilete
 from events_api.models.join_pe import Join_pe
 from events_api.schemas.bilete import BiletCreate
+
+CLIENTS_API_URL = os.getenv("CLIENTS_API_URL", "clients_api:443")
 
 def get_all_events(db: Session,
                    location: str | None = None,
@@ -98,11 +102,3 @@ def get_events_by_packet_id(db: Session, id: int):
 
 def get_join_by_ids(db: Session, eid: int, pid: int):
     return db.query(Join_pe).where(Join_pe.EvenimentID == eid, Join_pe.PachetID == pid).first()
-
-
-
-
-
-
-
-
