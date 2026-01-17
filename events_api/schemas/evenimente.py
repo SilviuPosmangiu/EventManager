@@ -1,12 +1,12 @@
-from pydantic import BaseModel, PositiveInt, constr
-from typing import Optional
+from pydantic import BaseModel, PositiveInt, StringConstraints
+from typing import Optional, Annotated
 
 class EvenimentBase(BaseModel):
     ID_OWNER: Optional[int] = None
-    nume: constr(max_length=50)
-    locatie: constr(max_length=50)
-    tip: constr(max_length=50)
-    descriere: constr(max_length=255) | None
+    nume: Annotated[str, StringConstraints(max_length=50)]
+    locatie: Annotated[str, StringConstraints(max_length=50)]
+    tip: Annotated[str, StringConstraints(max_length=50)]
+    descriere: Annotated[str, StringConstraints(max_length=255)] | None
     numarLocuri: PositiveInt
 
 

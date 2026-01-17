@@ -9,10 +9,10 @@ services:
     ports:
       - "8443:443"
     environment:
-      DEBUG: "True"
-      DATABASEURL: "mysql+pymysql://fastapi_user:fastapi@db_events:3306/Date"
-      AUTH_SERVICE_URL: "auth_api:50051"
-      CLIENTS_API_URL: "https://clients_api:443"
+      DEBUG: "${DEBUG:-True}"
+      DATABASEURL: "${DATABASEURL_EVENTS:-mysql+pymysql://fastapi_user:fastapi@db_events:3306/Date}"
+      AUTH_SERVICE_URL: "${AUTH_SERVICE_URL:-auth_api:50051}"
+      CLIENTS_API_URL: "${CLIENTS_API_URL:-https://clients_api:443}"
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./events_api:/app/events_api
@@ -26,10 +26,10 @@ services:
     container_name: db_events
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: secretpassword
-      MYSQL_DATABASE: Date
-      MYSQL_USER: fastapi_user
-      MYSQL_PASSWORD: fastapi
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD_EVENTS:-secretpassword}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE_EVENTS:-Date}"
+      MYSQL_USER: "${MYSQL_USER_EVENTS:-fastapi_user}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD_EVENTS:-fastapi}"
     ports:
       - "3307:3306"
     volumes:
@@ -46,12 +46,12 @@ services:
     ports:
       - "8444:443"
     environment:
-      DEBUG: "True"
-      DATABASEURL: "mongodb://fastapi_user:fastapi@db_clients:27017/Clienti"
-      EVENTS_API_URL: "https://events_api:443"
-      AUTH_SERVICE_URL: "auth_api:50051"
-      SERVICE_USERNAME: "service@grpc.com"
-      SERVICE_PASSWORD: "service"
+      DEBUG: "${DEBUG:-True}"
+      DATABASEURL: "${DATABASEURL_CLIENTS:-mongodb://fastapi_user:fastapi@db_clients:27017/Clienti}"
+      EVENTS_API_URL: "${EVENTS_API_URL:-https://events_api:443}"
+      AUTH_SERVICE_URL: "${AUTH_SERVICE_URL:-auth_api:50051}"
+      SERVICE_USERNAME: "${SERVICE_USERNAME:-service@grpc.com}"
+      SERVICE_PASSWORD: "${SERVICE_PASSWORD:-service}"
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./clients_api:/app/clients_api
@@ -66,9 +66,9 @@ services:
     container_name: db_clients
     restart: always
     environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: secretpassword
-      MONGO_INITDB_DATABASE: Clienti
+      MONGO_INITDB_ROOT_USERNAME: "${MONGO_INITDB_ROOT_USERNAME:-root}"
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_INITDB_ROOT_PASSWORD:-secretpassword}"
+      MONGO_INITDB_DATABASE: "${MONGO_INITDB_DATABASE:-Clienti}"
     ports:
       - "27018:27017"
     volumes:
@@ -85,9 +85,9 @@ services:
     ports:
       - "50051:50051"
     environment:
-      SECRETKEY: "POS_PROJECT_JWT_SECRET_9c3e6f21b8d4a5f7e1c0b2d8a9f4c6e7"
-      DEBUG: "True"
-      DATABASEURL: "mysql+pymysql://fastapi_user:fastapi@db_users:3306/Utilizatori"
+      SECRETKEY: "${SECRETKEY:-POS_PROJECT_JWT_SECRET_9c3e6f21b8d4a5f7e1c0b2d8a9f4c6e7}"
+      DEBUG: "${DEBUG:-True}"
+      DATABASEURL: "${DATABASEURL_AUTH:-mysql+pymysql://fastapi_user:fastapi@db_users:3306/Utilizatori}"
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./auth_api:/app/auth_api
@@ -101,10 +101,10 @@ services:
     container_name: db_users
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: secretpassword
-      MYSQL_DATABASE: Utilizatori
-      MYSQL_USER: fastapi_user
-      MYSQL_PASSWORD: fastapi
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD_AUTH:-secretpassword}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE_AUTH:-Utilizatori}"
+      MYSQL_USER: "${MYSQL_USER_AUTH:-fastapi_user}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD_AUTH:-fastapi}"
     ports:
       - "3308:3306"
     volumes:
@@ -121,8 +121,8 @@ services:
     ports:
       - "8445:443"
     environment:
-      DEBUG: "True"
-      AUTH_SERVICE_URL: "auth_api:50051"
+      DEBUG: "${DEBUG:-True}"
+      AUTH_SERVICE_URL: "${AUTH_SERVICE_URL:-auth_api:50051}"
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./auth_gateway_api:/app/auth_gateway_api
