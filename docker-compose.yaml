@@ -131,6 +131,20 @@ services:
     depends_on:
       - auth_api
 
+  # event_platform:
+  #   build: 
+  #     context: ./event_platform
+  #     dockerfile: ../docker/event_platform/Dockerfile
+  #   container_name: event_platform
+  #   ports:
+  #     - "5173:5173"
+  #   networks:
+  #     - app_net
+  #   depends_on:
+  #     - events_api
+  #     - clients_api
+  #     - auth_gateway_api
+
 
 networks:
   app_net:

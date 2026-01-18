@@ -17,11 +17,11 @@ def get_all_events(db: Session,
     query = db.query(Evenimente)
     
     if location:
-        query = query.filter(Evenimente.locatie == location)
+        query = query.filter(Evenimente.locatie.like(f'%{location}%'))
     if name:
         query = query.filter(Evenimente.nume.like(f'%{name}%'))
     if type:
-        query = query.filter(Evenimente.tip == type)
+        query = query.filter(Evenimente.tip.like(f'%{type}%'))
 
     return query.all()
 

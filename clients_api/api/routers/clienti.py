@@ -167,6 +167,7 @@ async def update_client(client_id :str, updated_client: Client, access_token: st
     if current_user['role'] == 'client' and current_user['email'] != old_client.email:
         raise HTTPException(status_code=403, detail='Insufficient permissions to update other clients')
     updated_client.id = old_client.id
+    updated_client.bilete = old_client.bilete
     await updated_client.replace()
     return updated_client
 

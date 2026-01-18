@@ -75,8 +75,8 @@ class IDMServiceServicer(idm_service_pb2_grpc.IDMServiceServicer):
             context.abort(grpc.StatusCode.UNAVAILABLE, 'Database unavailable')
         try:
             existing_user = db.query(Utilizatori).filter(Utilizatori.email == request.username).first()
-            print("exista deja user")
             if existing_user:
+                print("exista deja user")
                 context.abort(grpc.StatusCode.ALREADY_EXISTS, 'User already exists')
 
             new_user = Utilizatori(

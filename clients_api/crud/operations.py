@@ -54,11 +54,11 @@ def get_client_full_tickets(client: Client):
             if eventid:
                 event = requests.get(f'{EVENTS_API_URL}/api/event-manager/events/{eventid}', verify=False)
                 if event.status_code == 200:
-                    tickets_full.append({'ticket': data, 'event': event.json()})
+                    tickets_full.append({'bilet': data.get('bilet'), 'eveniment': event.json().get('eveniment')})
             elif packetid:
                 packet = requests.get(f'{EVENTS_API_URL}/api/event-manager/event-packets/{packetid}', verify=False)
                 if packet.status_code == 200:
-                    tickets_full.append({'ticket': data, 'packet': packet.json()})
+                    tickets_full.append({'bilet': data.get('bilet'), 'pachet': packet.json().get('pachet')})
         else:
             continue
     return tickets_full

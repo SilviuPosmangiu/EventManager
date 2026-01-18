@@ -45,6 +45,7 @@ class IDMClient:
             return response.token_val
 
         except grpc.RpcError as e:
+            print(e.code())
             if e.code() in [grpc.StatusCode.ALREADY_EXISTS, grpc.StatusCode.PERMISSION_DENIED]:
                 raise InvalidCredentialsError(e.details())
             if e.code() == grpc.StatusCode.UNAVAILABLE:
