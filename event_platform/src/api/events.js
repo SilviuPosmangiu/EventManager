@@ -29,6 +29,43 @@ export const getPacketsByEvent = async (event_id) => {
 }
 
 
+export const getEventById = async (event_id) => {
+    try {
+        const response = await apiEvents.get(`/events/${event_id}`);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+}
+
+export const createEvent = async (eventData) => {
+    try {
+        const response = await apiEvents.post('/events', eventData);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+} 
+
+export const updateEvent = async (event_id, eventData) => {
+    try {
+        const response = await apiEvents.put(`/events/${event_id}`, eventData);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+}
+
+export const deleteEvent = async (event_id) => {
+    try {
+        const response = await apiEvents.delete(`/events/${event_id}`);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+}
+
+
 // Pachete
 export const getAllPackages = async (page, itemsPerPage, availableTickets) => {
     try {
@@ -55,6 +92,42 @@ export const getAllPackages = async (page, itemsPerPage, availableTickets) => {
 export const getEventsByPacket = async (packet_id) => {
     try {
         const response = await apiEvents.get(`/event-packets/${packet_id}/events`);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+}
+
+export const getPacketById = async (packet_id) => {
+    try {
+        const response = await apiEvents.get(`/event-packets/${packet_id}`);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+}
+
+export const createPacket = async (packetData) => {
+    try {
+        const response = await apiEvents.post('/event-packets', packetData);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+}
+
+export const updatePacket = async (packet_id, packetData) => {
+    try {
+        const response = await apiEvents.put(`/event-packets/${packet_id}`, packetData);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+}
+
+export const deletePacket = async (packet_id) => {
+    try {
+        const response = await apiEvents.delete(`/event-packets/${packet_id}`);
         return response.data;
     } catch (error) {
         throw error;

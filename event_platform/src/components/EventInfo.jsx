@@ -4,18 +4,28 @@ import { getClientData } from "../api/clients";
 import { getPacketsByEvent } from "../api/events";
 import PacketInfo from "./PacketInfo";
 import { useState } from "react";
+import { verifyToken } from "../api/auth";
+import { Navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { deleteEvent } from "../api/events";
 
 
 const EventInfo = ({ event }) => {
+    const [user, setUser] = useState({});
     const [clientId, setClientId] = useState(null);
     const [error, setError] = useState(null);
     const [packets, setPackets] = useState([]);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchClientData = async () => {
             try {
-                const clientData = await getClientData();
-                setClientId(clientData._id);
+                const userData = await verifyToken();
+                setUser(userData);
+                if (userData && userData.role === 'client') {
+                    const clientData = await getClientData();
+                    setClientId(clientData._id);
+                }
             } catch (error) {
                 console.error('Error fetching client data:', error.message);
                 setError('Error: ' + error.message);
@@ -81,7 +91,26 @@ const EventInfo = ({ event }) => {
                 </>
             )}
             {error && <p style={{ color: 'red' }}>{error}</p>}
-            <button onClick={handleBuyTicket}>Buy</button><br/>
+            {user && user.role === 'client' && (
+                <>
+                    <button onClick={handleBuyTicket}>Buy</button><br/>
+                </>
+            )}
+            {user && user.role === 'event-owner' && user.sub === event.ID_OWNER && (
+                <>
+                    <button onClick={() => navigate(`/create-update-event/${event.ID}`)}>Edit Event</button><br/>
+                    <button onClick={async () => {
+                        try {
+                            await deleteEvent(event.ID);
+                            alert('Event deleted successfully!');
+                            window.location.reload();
+                        } catch (error) {
+                            console.error('Error deleting event:', error.message);
+                            setError('Error deleting event: ' + error.message);
+                        }
+                    }}>Delete Event</button><br/>
+                </>
+            )}
         </div>
     );
 };

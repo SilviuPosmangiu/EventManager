@@ -2,19 +2,27 @@ import { useEffect } from "react";
 import { addTicketToClient } from "../api/clients";
 import { getClientData } from "../api/clients";
 import { useState } from "react";
-import { getEventsByPacket } from "../api/events";
+import { deletePacket, getEventsByPacket } from "../api/events";
 import EventInfo from "./EventInfo";
+import { verifyToken } from "../api/auth";
+import { useNavigate } from "react-router-dom";
 
 const PacketInfo = ({ packet }) => {
     const [clientId, setClientId] = useState(null);
     const [error, setError] = useState(null);
     const [events, setEvents] = useState([]);
+    const [user, setUser] = useState({});
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchClientData = async () => {
             try {
-                const clientData = await getClientData();
-                setClientId(clientData._id);
+                const userData = await verifyToken();
+                setUser(userData);
+                if (userData && userData.role === 'client') {
+                    const clientData = await getClientData();
+                    setClientId(clientData._id);
+                }
             } catch (error) {
                 console.error('Error fetching client data:', error.message);
                 setError('Error: ' + error.message);
@@ -79,7 +87,26 @@ const PacketInfo = ({ packet }) => {
                 </>
             )}
             {error && <p style={{ color: 'red' }}>{error}</p>}
-            <button onClick={handleBuyTicket}>Buy</button><br/>
+            {user && user.role === 'client' && (
+                <>
+                    <button onClick={handleBuyTicket}>Buy</button><br/>
+                </>
+            )}
+            {user && user.role === 'event-owner' && user.sub === packet.ID_OWNER && (
+                <>
+                    <button onClick={() => navigate(`create-update-packet/${packet.ID}`)}>Edit Event</button><br/>
+                    <button onClick={async () => {
+                        try {
+                            await deletePacket(packet.ID);
+                            alert('Packet deleted successfully!');
+                            window.location.reload();
+                        } catch (error) {
+                            console.error('Error deleting packet:', error.message);
+                            setError('Error deleting packet: ' + error.message);
+                        }
+                    }}>Delete Packet</button><br/>
+                </>
+            )}
         </div>
     );
 };

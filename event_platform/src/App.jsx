@@ -8,6 +8,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import Events from './pages/Events';
 import Packets from './pages/Packets';
 import MyTickets from './pages/MyTickets';
+import CreateUpdateEvent from './pages/CreateUpdateEvent';
+import CreateUpdatePacket from './pages/CreateUpdatePacket';
 import Navbar from './components/Navbar';
 import './styles/App.css'
 
@@ -26,6 +28,10 @@ function App() {
         <Route path='/events' element={<Events />} />
         <Route path='/packets' element={<Packets />} />
         <Route path='/my-tickets' element={<MyTickets />} />
+        <Route path='/create-update-event' element={<CreateUpdateEvent />} />
+        <Route path='/create-update-event/:eventId' element={<CreateUpdateEvent />} />
+        <Route path='/create-update-packet' element={<CreateUpdatePacket />} />
+        <Route path='/create-update-packet/:packetId' element={<CreateUpdatePacket />} />
       </Routes>
     </Router>
   );

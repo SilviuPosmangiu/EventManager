@@ -2,6 +2,7 @@ import { all } from "axios";
 import { getAllPackages } from "../api/events";
 import PacketInfo from "../components/PacketInfo";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 
 const Packets = () => {
@@ -9,6 +10,7 @@ const Packets = () => {
     const [pageNumber, setPageNumber] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [availableTickets, setAvailableTickets] = useState(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchEvents = async () => {
@@ -28,6 +30,7 @@ const Packets = () => {
         <div>
             <h1>Packets Page</h1>
             <div>
+
                 <h4>Filter Packets</h4>
                 Available Tikets: <input
                     type="text"
@@ -55,6 +58,9 @@ const Packets = () => {
             </div><br/>
 
             <ul>
+                <li>
+                    <strong>New Packet: </strong><button onClick={() => navigate('/create-update-packet')}>Add</button>
+                </li>
                 {allPackets.map((packet) => (
                     <li key={packet.pachet.ID}>
                         <PacketInfo packet={packet.pachet} />

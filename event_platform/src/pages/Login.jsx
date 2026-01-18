@@ -17,7 +17,7 @@ const Login = () => {
             navigate('/');
             window.location.reload();
         } catch (err) {
-            setError(err.message || 'Login failed');
+            setError(err.response?.data?.detail || 'Login failed');
             console.error('Login failed:', err);
         }
     }

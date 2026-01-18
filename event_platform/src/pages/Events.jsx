@@ -1,6 +1,8 @@
 import { getAllEvents } from "../api/events";
 import EventInfo from "../components/EventInfo";
 import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 
 const Events = () => {
@@ -8,6 +10,7 @@ const Events = () => {
     const [location, setLocation] = useState(null);
     const [type, setType] = useState(null);
     const [searchName, setSearchName] = useState(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchEvents = async () => {
@@ -49,6 +52,9 @@ const Events = () => {
             </div><br/>
 
             <ul>
+                <li>
+                    <strong>New Event: </strong><button onClick={() => navigate('/create-update-event')}>Add</button>
+                </li>
                 {allEvents.map((event) => (
                     <li key={event.eveniment.ID}>
                         <EventInfo event={event.eveniment} />
