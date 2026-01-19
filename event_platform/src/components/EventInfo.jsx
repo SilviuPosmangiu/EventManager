@@ -24,11 +24,19 @@ const EventInfo = ({ event }) => {
                 setUser(userData);
                 if (userData && userData.role === 'client') {
                     const clientData = await getClientData();
-                    setClientId(clientData._id);
+                    setClientId(clientData.client._id);
                 }
             } catch (error) {
-                console.error('Error fetching client data:', error.message);
-                setError('Error: ' + error.message);
+                if (!userData) {
+                    setUser({
+                        role: 'guest',
+                        sub: -1
+                    });
+                }
+                else{
+                    console.error('Error fetching client data:', error.message);
+                    setError('Error: ' + error.response?.data?.detail || error.message);
+                }
             }
         };
 

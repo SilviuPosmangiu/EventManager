@@ -21,7 +21,7 @@ const MyTickets = () => {
                 }
                 setUser(userData);
                 const clientData = await getClientData();
-                const tickets = await getTicketsByClient(clientData._id);
+                const tickets = await getTicketsByClient(clientData.client._id);
                 setAllMyTickets(tickets);
                 console.log('My Tickets:', tickets);
             } catch (error) {

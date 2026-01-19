@@ -24,8 +24,16 @@ const PacketInfo = ({ packet }) => {
                     setClientId(clientData._id);
                 }
             } catch (error) {
-                console.error('Error fetching client data:', error.message);
-                setError('Error: ' + error.message);
+                if (!userData) {
+                    setUser({
+                        role: 'guest',
+                        sub: -1
+                    });
+                }
+                else{
+                    console.error('Error fetching client data:', error.message);
+                    setError('Error: ' + error.response?.data?.detail || error.message);
+                }
             }
         };
 

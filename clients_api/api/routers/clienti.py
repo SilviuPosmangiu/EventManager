@@ -73,10 +73,10 @@ async def get_client_tickets(client_id :str, access_token: str = Cookie(default=
     if not await check_db_connection():
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
     client = await get_client_by_id(client_id)
-    if current_user['role'] == 'client' and current_user['email'] != client.email:
-        raise HTTPException(status_code=403, detail='Insufficient permissions to view other clients tickets')
     if client is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+    if current_user['role'] == 'client' and current_user['email'] != client.email:
+        raise HTTPException(status_code=403, detail='Insufficient permissions to view other clients tickets')
     return get_client_full_tickets(client)
 
 
