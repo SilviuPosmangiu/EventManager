@@ -11,4 +11,4 @@ COPY ./certs ./certs
 
 #COPY ./events_api ./events_api
 
-CMD ["hypercorn", "events_api.main:app", "--bind", "0.0.0.0:443", "--certfile", "certs/cert.pem", "--keyfile", "certs/key.pem", "--workers", "1", "--reload"]
+ENTRYPOINT ["hypercorn", "events_api.main:app", "--bind", "0.0.0.0:443", "--certfile", "certs/cert.pem", "--keyfile", "certs/key.pem", "--workers", "1", "--reload"]

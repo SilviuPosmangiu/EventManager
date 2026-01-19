@@ -11,4 +11,4 @@ COPY ./certs ./certs
 
 #COPY ./clients_api ./clients_api
 
-CMD ["hypercorn", "clients_api.main:app", "--bind", "0.0.0.0:443", "--certfile", "certs/cert.pem", "--keyfile", "certs/key.pem", "--workers", "1", "--reload"]
+ENTRYPOINT ["hypercorn", "clients_api.main:app", "--bind", "0.0.0.0:443", "--certfile", "certs/cert.pem", "--keyfile", "certs/key.pem", "--workers", "1", "--reload"]

@@ -22,7 +22,7 @@ const AdminDashboard = () => {
                     role: response.role
                 });
                 response = await getClientData();
-                setAllClients(response);
+                setAllClients(response.clients);
                 console.log('All Clients:', response);
             } catch (error) {
                 console.error('Error verifying token:', error.message);
@@ -39,8 +39,8 @@ const AdminDashboard = () => {
             <h3>All Clients</h3>
             <ul>
                 {allClients.map((client) => (
-                    <li key={client._id}>
-                        <ClientInfo client={client} />
+                    <li key={client.client._id}>
+                        <ClientInfo client={client.client} />
                     </li>
                 ))}
             </ul>

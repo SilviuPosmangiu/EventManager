@@ -9,4 +9,4 @@ RUN pip install --upgrade pip \
 
 #COPY ./auth_api ./auth_api
 
-CMD ["python", "-m", "auth_api.server"]
+ENTRYPOINT ["python", "-m", "auth_api.server"]

@@ -13,7 +13,7 @@ export const UpdateClientData = () => {
             try {
                 const data = await getClientData();
                 console.log('Client Data:', data);
-                setClientData(data);
+                setClientData(data.client);
             } catch (error) {
                 console.error('Error fetching client data:', error.response.data.detail);
                 setError(error.response.data.detail || 'Error fetching client data');
@@ -49,7 +49,7 @@ export const UpdateClientData = () => {
             const response = await updateClientData(clientData._id, clientData);
         } catch (error) {
             console.error('Error updating client data:', error.message);
-            setError(error.message || 'Error updating client data');
+            setError(error.response?.data?.detail || 'Error updating client data');
         }
     }
 
@@ -92,6 +92,7 @@ export const UpdateClientData = () => {
                 Public name: <input type="checkbox" checked={clientData.prenume_public} onChange={(e) => setClientData({...clientData, prenume_public: e.target.checked})} /><br/>
                 Public last name: <input type="checkbox" checked={clientData.nume_public} onChange={(e) => setClientData({...clientData, nume_public: e.target.checked})} /><br/>
                 Public social links: <input type="checkbox" checked={clientData.social_public} onChange={(e) => setClientData({...clientData, social_public: e.target.checked})} /><br/>
+                {error && <p style={{ color: 'red' }}>{error}</p>}
                 <button onClick={saveChanges}>Save changes</button>
             </div>
         </div>

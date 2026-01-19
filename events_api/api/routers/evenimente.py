@@ -123,6 +123,9 @@ def update_event(event_id: int, new_event: EvenimentUpdate, db: Session = Depend
     existing = get_event_by_name(db, new_event.nume)
     if existing and existing != event:
         raise HTTPException(status_code=409, detail='Event Already Exist')
+    tickets = get_tickets_by_event(db, event_id)
+    if len(tickets) > 0 and (new_event.numarLocuri != event.numarLocuri):
+        raise HTTPException(status_code=409, detail='Cannot change number of seats for events that have sold tickets')
 
     return add_navigation_routes_event(update_event_by_id(db, event, new_event), current_user)
 

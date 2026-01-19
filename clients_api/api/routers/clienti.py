@@ -2,6 +2,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, status
 
 from clients_api.crud.operations import *
 from clients_api.external.database import check_db_connection
+from clients_api.external.hateoas import add_navigation_routes_client, add_navigation_routes_clients_list
 from clients_api.external.gprc_client import verify_token
 from clients_api.schemas.bilete import BiletCreate
 
@@ -25,12 +26,12 @@ async def client_select_by_token(access_token: str = Cookie(default=None)):
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Database connection error")
     if current_user['role'] == 'admin':
         all_clients = await get_all_clients()
-        return all_clients
+        return add_navigation_routes_clients_list(all_clients, current_user)
     else:
         client = await get_client_by_email(current_user['email'])
         if client is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
-        return client
+        return add_navigation_routes_client(client, current_user)
 
 
 @router.get(
@@ -46,7 +47,7 @@ async def client_select(client_id :str, access_token: str = Cookie(default=None)
     client = await get_client_by_id(client_id)
     if client is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
-    return client
+    return add_navigation_routes_client(client, current_user)
 
 
 # @router.get('/clients/{client_email}')
@@ -95,7 +96,7 @@ async def add_client(client: Client, access_token: str = Cookie(default=None)):
     if search is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Client with this email already exists")
     new_client = await client.insert()
-    return new_client
+    return add_navigation_routes_client(new_client, current_user)
 
 
 # @router.post('/clients/{client_id}/add-ticket/{ticket_id}')
@@ -169,7 +170,7 @@ async def update_client(client_id :str, updated_client: Client, access_token: st
     updated_client.id = old_client.id
     updated_client.bilete = old_client.bilete
     await updated_client.replace()
-    return updated_client
+    return add_navigation_routes_client(updated_client, current_user)
 
 
 # @router.delete('/clients/{client_id}', status_code=status.HTTP_204_NO_CONTENT)

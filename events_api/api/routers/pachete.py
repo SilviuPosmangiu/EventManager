@@ -123,6 +123,9 @@ def update_packet(packet_id: int, new_packet: PachetUpdate, db: Session = Depend
     existing = get_packet_by_name(db, new_packet.nume)
     if existing and existing != packet:
         raise HTTPException(status_code=409, detail='Packet Already Exist')
+    tickets = get_tickets_by_packet(db, packet_id)
+    if len(tickets) > 0 and (new_packet.numarLocuri != packet.numarLocuri):
+        raise HTTPException(status_code=409, detail='Cannot change number of seats for packets that have sold tickets')
    
     return add_navigation_routes_packet(update_packet_by_id(db, packet, new_packet), current_user)
 

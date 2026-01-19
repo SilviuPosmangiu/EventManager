@@ -12,7 +12,7 @@ export const ClientData = () => {
             try {
                 const data = await getClientData();
                 console.log('Client Data:', data);
-                setClientData(data);
+                setClientData(data.client);
             } catch (error) {
                 console.error('Error fetching client data:', error.response.data.detail);
                 setError(error.response.data.detail || 'Error fetching client data');
