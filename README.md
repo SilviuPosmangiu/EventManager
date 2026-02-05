@@ -1,23 +1,87 @@
-# POS - solutii proiect
+# EventManager
 
-| **Deadline&nbsp;general** | **_18.01.2026_** (_duminica, S14_) |
-| :--- | :--- |
-| **_Branch_ proiect** | Acest _branch_ va fi folosit de studentii care doresc sa dezvolte proiectul propus pentru disciplina. _Commit_-urile trebuie realizate saptamanal. Codurile sursa vor fi organizate pe module, iar in cadrul fiecauri astfel de modul se vor incarca un set de _log_-uri demonstrative. |
-| **_Branch_&nbsp;laborator** | Acest _branch_ va fi folosit de studentii care se vor concentra doar pe aplicatiile de baza propuse. Pentru fiecare laborator se va crea cate un director separat in cadrul caruia se vor incarca fisierele sursa, alaturi de un set de _log_-uri demonstrative.<br/><br/>**_Fiecare laborator are un deadline de maxim doua saptamani de la data finalizarii acestuia!! Commit-urile ulterioare NU vor fi considerate in evaluare_** |
+EventManager is an **Event Management Platform** built with a **microservices architecture**:
+- **Two REST APIs (HATEOAS-enabled)** for CRUD operations
+- **One gRPC service** for authentication & validation (application security)
+- A **React** web interface
+- **Docker Compose** for local orchestration
 
-## Evaluare
+---
 
-Evaluarea activitatii de laborator consta in evaluarea solutiilor incarcate, urmarind:
+## Architecture Overview
 
-- respectarea standardelor si a recomandarilor corespuzatoare tipului de serviciu analizat;
-- calitatea codului sursa;
-- gradul de indeplinire a cerintelor propuse.
+### Services
+1) **Events & Tickets Service (REST + HATEOAS)**
+- CRUD for **events** and **tickets**
+- Database: **SQL**
 
-Solutiile **_remarcabile_** pot atrage bonusuri pentru nota de examen/media corespunzatoare disciplinei. **_Revedeti documentul de prezentare a disciplinei, disponibil pe platforma_** <https://edu.tuiasi.ro/>.
+2) **Clients Service (REST + HATEOAS)**
+- CRUD for **client/customer data**
+- Database: **MongoDB**
 
-## Link-uri utile
+3) **Auth Service (gRPC)**
+- Authentication + validation (securing the application)
+- Database: **SQL** (users + passwords)
 
-1. **Markdown** - limbaj de prezentare "pretty" pentru o documentatie `git` (in cazul in care considerati utila o scurta descriere a implementarii <https://www.markdownguide.org>)
-	- sintaxa de baza: <https://www.markdownguide.org/basic-syntax/>
-	- _cheat-sheet_: <https://www.markdownguide.org/cheat-sheet/>
-2. **Github** - comenzi uzuale: <https://education.github.com/git-cheat-sheet-education.pdf>
+### Frontend
+- **React** web application that consumes the REST APIs (and uses auth/validation via the backend flow)
+
+---
+
+## Tech Stack
+- **Frontend:** React
+- **Backend:** REST (HATEOAS), gRPC
+- **Databases:** SQL (events/tickets + auth), MongoDB (clients)
+- **Containerization/Orchestration:** Docker + Docker Compose
+
+---
+
+## Getting Started (Docker)
+
+### Prerequisites
+- Docker
+- Docker Compose
+
+### Run everything
+From the repository root:
+```bash
+./start.sh
+```
+
+---
+
+## Configuration
+The project is designed to run via Docker Compose. Service configuration (ports, database credentials, connection strings) is typically defined in:
+- `docker-compose.yml`
+
+---
+
+## Services & APIs
+
+### REST APIs (HATEOAS)
+Both REST services expose **HATEOAS links** in responses to guide navigation through resources.
+
+- **Events & Tickets REST API**
+  - CRUD for events/tickets (SQL-backed)
+
+- **Clients REST API**
+  - CRUD for client/customer data (MongoDB-backed)
+
+### gRPC Authentication Service
+The gRPC service handles:
+- authentication
+- validation / authorization checks used to secure the application
+- user credentials stored in an SQL database
+
+---
+
+## Project Structure (typical)
+Your repository likely includes folders similar to:
+- `event_platform/` – React UI
+- `events_api/` – REST (HATEOAS) + SQL
+- `clients_api/` – REST (HATEOAS) + MongoDB
+- `auth_api/` – gRPC + SQL
+- `docker-compose.yml` – orchestration
+
+---
+Maintained by **Silviu Posmangiu**
